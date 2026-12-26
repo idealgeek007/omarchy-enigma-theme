@@ -224,6 +224,7 @@ Panel {
             }
 
             Text {
+              textFormat: Text.PlainText
               id: hint
               text: "⏎ focus · c close · x kill"
               color: Qt.darker(root.bar.foreground, 1.6)
@@ -236,6 +237,7 @@ Panel {
           }
 
           Text {
+            textFormat: Text.PlainText
             visible: root.apps.length === 0
             text: "No apps running"
             color: Qt.darker(root.bar.foreground, 1.4)
@@ -319,6 +321,7 @@ Panel {
       spacing: Style.space(2)
 
       Text {
+        textFormat: Text.PlainText
         width: parent.width
         text: root.prettyClass(row.app.class)
           + (row.app.windows > 1 ? "  ×" + row.app.windows : "")
@@ -330,6 +333,7 @@ Panel {
       }
 
       Text {
+        textFormat: Text.PlainText
         width: parent.width
         text: "WS " + row.app.workspace
           + (root.formatMemory(row.app.memoryKb) ? " · " + root.formatMemory(row.app.memoryKb) : "")
@@ -402,6 +406,7 @@ Panel {
       spacing: Style.space(2)
 
       Text {
+        textFormat: Text.PlainText
         width: parent.width
         text: bgRow.proc.name
           + (bgRow.proc.processes > 1 ? "  ×" + bgRow.proc.processes : "")
@@ -413,6 +418,7 @@ Panel {
       }
 
       Text {
+        textFormat: Text.PlainText
         width: parent.width
         text: root.formatMemory(bgRow.proc.memoryKb)
           + (bgRow.proc.cwd && bgRow.proc.cwd !== "~" ? " · " + bgRow.proc.cwd : "")

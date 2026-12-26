@@ -569,6 +569,7 @@ Panel {
             implicitHeight: Math.max(heroIcon.implicitHeight, heroLabels.implicitHeight)
 
             Text {
+              textFormat: Text.PlainText
               id: heroIcon
               text: root.displays.length > 1 ? "󰍺" : "󰍹"
               color: root.bar.foreground
@@ -587,6 +588,7 @@ Panel {
               spacing: Style.space(2)
 
               Text {
+                textFormat: Text.PlainText
                 text: "Display"
                 color: root.bar.foreground
                 font.family: root.bar.fontFamily
@@ -597,6 +599,7 @@ Panel {
               }
 
               Text {
+                textFormat: Text.PlainText
                 id: heroLabel
                 text: {
                   if (root.brightnessAvailable) {
@@ -640,6 +643,7 @@ Panel {
               }
 
               Text {
+                textFormat: Text.PlainText
                 id: brightnessPercent
                 text: Math.round(brightnessSlider.dragging ? brightnessSlider.liveValue : root.brightnessPercent) + "%"
                 color: Qt.darker(root.bar.foreground, 1.4)
@@ -713,6 +717,7 @@ Panel {
               }
 
               Text {
+                textFormat: Text.PlainText
                 id: tvBrightnessValue
                 text: Math.round(tvBrightnessSlider.dragging ? tvBrightnessSlider.liveValue : root.tvBrightnessPercent) + "%"
                 color: Qt.darker(root.bar.foreground, 1.4)
@@ -785,6 +790,7 @@ Panel {
               }
 
               Text {
+                textFormat: Text.PlainText
                 id: textSizePx
                 text: (textSizeSlider.dragging
                        ? root.textSizeStops[Math.round(textSizeSlider.liveValue)]
@@ -858,6 +864,7 @@ Panel {
               // Name the monitor SCALE targets, since it only applies to the
               // focused one.
               Text {
+                textFormat: Text.PlainText
                 id: scaleMonitor
                 text: root.focusedMonitor
                 // Only worth naming when more than one display is in play.
@@ -987,6 +994,7 @@ Panel {
       spacing: Style.space(8)
 
       Text {
+        textFormat: Text.PlainText
         text: "󰍹"
         color: root.bar.foreground
         font.family: root.bar.fontFamily
@@ -997,6 +1005,7 @@ Panel {
       }
 
       Text {
+        textFormat: Text.PlainText
         text: monitorRow.display.name + (monitorRow.display.focused ? " · focused" : "")
         color: root.bar.foreground
         font.family: root.bar.fontFamily
@@ -1007,6 +1016,7 @@ Panel {
       }
 
       Text {
+        textFormat: Text.PlainText
         id: actionLabel
         text: monitorRow.display.name === root.internalMonitor
           ? "Main display" : "Secondary display"
