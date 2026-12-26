@@ -1,0 +1,12 @@
+{
+  "title": "Containers",
+  "tooltip": { "one": "%1 container running", "other": "%1 containers running" },
+  "tooltip.unhealthy": { "one": "%1 container needs attention", "other": "%1 containers need attention" },
+  "tooltip.down": "Docker isn't reachable",
+  "empty": "No containers",
+  "down": "Docker isn't reachable",
+  "more": { "one": "and %1 more", "other": "and %1 more" },
+  "start": "Start",
+  "stop": "Stop",
+  "hint": "Right-click to refresh"
+}

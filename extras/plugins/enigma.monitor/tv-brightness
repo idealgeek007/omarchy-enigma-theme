@@ -1,0 +1,31 @@
+#!/bin/bash
+set -euo pipefail
+
+service=rs.wl-gammarelay
+output=/outputs/HDMI_A_1
+interface=rs.wl.gammarelay
+
+case "${1:-}" in
+  "")
+    busctl --user get-property "$service" "$output" "$interface" Brightness |
+      awk '$1 == "d" { printf "%.0f\n", $2 * 100 }'
+    ;;
+  +*%)
+    amount=${1#+}
+    amount=${amount%%%}
+    [[ $amount =~ ^[0-9]+$ ]] || exit 2
+    busctl --user -- call "$service" "$output" "$interface" UpdateBrightness d "$(awk -v n="$amount" 'BEGIN { printf "%.2f", n / 100 }')"
+    ;;
+  *%-)
+    amount=${1%\%-}
+    [[ $amount =~ ^[0-9]+$ ]] || exit 2
+    busctl --user -- call "$service" "$output" "$interface" UpdateBrightness d "$(awk -v n="$amount" 'BEGIN { printf "-%.2f", n / 100 }')"
+    ;;
+  *%)
+    amount=${1%%%}
+    [[ $amount =~ ^[0-9]+$ ]] || exit 2
+    (( amount >= 1 && amount <= 100 )) || exit 2
+    busctl --user set-property "$service" "$output" "$interface" Brightness d "$(awk -v n="$amount" 'BEGIN { printf "%.2f", n / 100 }')"
+    ;;
+  *) exit 2 ;;
+esac

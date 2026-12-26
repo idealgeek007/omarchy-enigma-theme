@@ -1,0 +1,11 @@
+{
+  "title": "Disk space",
+  "tooltip": "%1 free on / (%2%)",
+  "tooltip.low": "Low disk space: %1 free on / (%2%)",
+  "tooltip.unknown": "Disk space unavailable",
+  "row.free": "%1 free of %2",
+  "hint": "Right-click to refresh",
+  "size.mb": "%1 MB",
+  "size.gb": "%1 GB",
+  "size.tb": "%1 TB"
+}

@@ -1,0 +1,23 @@
+{
+  "tooltip": "What's using CPU, RAM and storage",
+  "cpu": "CPU",
+  "cpu.caption": "last 2 min",
+  "cpu.now": "%1% now",
+  "cpu.at": "%1 s ago: %2%",
+  "ram": "RAM",
+  "ram.caption": "1 dot = %1",
+  "storage": "Storage",
+  "storage.item": "%1: %2",
+  "of": "%1 of %2",
+  "other": "Other",
+  "free": "Free",
+  "percent": "%1%",
+  "size.tb": "%1 TB",
+  "size.gb": "%1 GB",
+  "size.mb": "%1 MB",
+  "scanning": "Scanning folders… about a minute",
+  "scanned.now": "Scanned just now · right-click icon to rescan",
+  "scanned.minutes": "Scanned %1 min ago · right-click icon to rescan",
+  "scanned.hours": "Scanned %1 h ago · right-click icon to rescan",
+  "scanned.never": "Right-click icon to scan folders"
+}

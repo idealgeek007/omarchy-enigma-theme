@@ -13,7 +13,7 @@ cp "$HERE/fonts/Doto-ExtraBold.ttf" ~/.local/share/fonts/doto/
 fc-cache -f ~/.local/share/fonts >/dev/null
 say "Font: Doto installed"
 
-# 2. Bar plugins: dot-matrix clock + calendar, workspace dots, CPU/RAM
+# 2. The widget collection
 mkdir -p ~/.config/omarchy/plugins
 rm -rf ~/.config/omarchy/plugins/panacea.*   # older name of these plugins
 for p in "$HERE"/plugins/*/; do
@@ -21,15 +21,18 @@ for p in "$HERE"/plugins/*/; do
   cp -r "$p" ~/.config/omarchy/plugins/
 done
 SHELL_JSON=~/.config/omarchy/shell.json
+# A fresh Omarchy has no bar config of its own until the bar is first changed.
+DEFAULT_JSON="${OMARCHY_PATH:-/usr/share/omarchy}/config/omarchy/shell.json"
+[[ -f $SHELL_JSON || ! -f $DEFAULT_JSON ]] || cp "$DEFAULT_JSON" "$SHELL_JSON"
 if [[ -f $SHELL_JSON ]]; then
   backup "$SHELL_JSON"
   python3 -I - "$SHELL_JSON" <<'PY'
-import json, sys
+import glob, json, shutil, sys
 p = sys.argv[1]
 d = json.load(open(p))
 # Point the bar at the enigma.* clones (also migrates older panacea.* ids).
 swap = {}
-for name in ("menu", "osd", "indicators", "clock", "workspaces", "system-stats", "network", "bluetooth", "audio", "power", "weather"):
+for name in ("menu", "osd", "indicators", "clock", "workspaces", "system-stats", "network", "bluetooth", "audio", "power", "weather", "monitor"):
     for old in ("omarchy.", "panacea."):
         swap[old + name] = "enigma." + name
 def walk(o):
@@ -39,13 +42,33 @@ def walk(o):
         return [walk(x) for x in o]
     return o
 d = walk(d)
-center = d.get("bar", {}).get("layout", {}).get("center")
-if isinstance(center, list) and not any(isinstance(e, dict) and e.get("id") == "enigma.system-stats" for e in center):
-    i = next((n + 1 for n, e in enumerate(center) if isinstance(e, dict) and e.get("id") == "enigma.clock"), len(center))
-    center.insert(i, {"id": "enigma.system-stats"})
+# Add the collection's own widgets. One that is already somewhere on the bar,
+# even inside another widget such as a drawer, stays where it is.
+def mentions(o, name):
+    if isinstance(o, dict):
+        return any(mentions(v, name) for v in o.values())
+    if isinstance(o, list):
+        return any(mentions(v, name) for v in o)
+    return o == name
+layout = d.setdefault("bar", {}).setdefault("layout", {})
+def add(name, section, after=None):
+    if mentions(layout, name):
+        return
+    row = layout.setdefault(section, [])
+    ids = [e.get("id") if isinstance(e, dict) else e for e in row]
+    row.insert(ids.index(after) + 1 if after in ids else 0 if section == "right" else len(row), {"id": name})
+add("enigma.system-stats", "left", after="enigma.workspaces")
+add("enigma.usage", "left", after="enigma.system-stats")
+add("enigma.disk-space", "center")
+if glob.glob("/proc/acpi/button/lid/*"):  # laptops only
+    add("enigma.lid-awake", "right", after="enigma.power")
+add("enigma.running-apps", "right")
+if shutil.which("docker"):
+    add("enigma.docker", "right")
+add("enigma.ports", "right")
 json.dump(d, open(p, "w"), indent=2)
 PY
-  say "Bar: enigma clock, calendar, workspaces, CPU/RAM, Wi-Fi, Bluetooth, audio, power, weather"
+  say "Bar: $(ls -d "$HERE"/plugins/*/ | wc -l) Enigma widgets and pop-ups installed"
 fi
 # Service plugins (pop-ups, notifications, lock): run our copy instead of Omarchy's.
 for p in osd notifications lock menu dock clipboard emojis; do

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "enigma.ports",
+  "name": "Dev Ports",
+  "version": "1.0.0",
+  "author": "enigma",
+  "description": "Ports your dev servers and containers listen on, with open and stop on click",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Dev Ports",
+    "description": "Listening dev ports, with open and stop",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "schema": [
+      {
+        "key": "hideUntilHover",
+        "type": "boolean",
+        "label": "Hide until bar hover",
+        "description": "Stay hidden until the pointer is over the bar.",
+        "defaultValue": true
+      }
+    ]
+  }
+}

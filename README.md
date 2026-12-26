@@ -1,20 +1,22 @@
 # Enigma — Omarchy theme
 
 A dark, Nothing-style dotted theme for Omarchy: charcoal surfaces, soft grey
-text, one signal red (`#d71921`), dot-matrix numbers and headings.
+text, one signal red (`#d71921`), dot-matrix numbers and headings. It comes with
+a full collection of matching bar widgets.
 
 ![preview](preview.png)
 
 ## Install
 
+One command, everything included:
+
 ```bash
-omarchy theme install https://github.com/idealgeek007/omarchy-enigma-theme
-~/.config/omarchy/themes/enigma/extras/install.sh
+omarchy theme install https://github.com/idealgeek007/omarchy-enigma-theme && ~/.config/omarchy/themes/enigma/extras/install.sh
 ```
 
-The first line gives you colours, wallpapers, icons and the shell styling
+The first half gives you colours, wallpapers, icons and the shell styling
 (menus, launcher, notifications, lock screen). Omarchy won't let a theme
-installed from git ship code, so the second line installs the rest. It backs
+installed from git ship code, so the second half installs the rest. It backs
 up anything it replaces as `*.bak.<timestamp>` and is safe to re-run.
 
 ## What the extras add
@@ -29,6 +31,12 @@ up anything it replaces as `*.bak.<timestamp>` and is safe to re-run.
 | `plugins/enigma.clock` | Dot-matrix bar clock; calendar with dotted date, red "today" disc, year as a dot bar |
 | `plugins/enigma.workspaces` | Workspace dots: red pill = focused, white = occupied, dim = empty |
 | `plugins/enigma.system-stats` | CPU / RAM: dim labels, dotted values, red past 85% |
+| `plugins/enigma.usage` | What is using the machine: CPU history and RAM as dot grids, storage as a treemap; red marks the biggest user |
+| `plugins/enigma.disk-space` | Free disk space, with a card per disk |
+| `plugins/enigma.running-apps` | Running apps with their memory use; close or kill them |
+| `plugins/enigma.ports` `.docker` | Ports your dev servers listen on; Docker containers with start and stop (added to the bar only if Docker is installed) |
+| `plugins/enigma.lid-awake` | Keep the laptop running with the lid closed (laptops only) |
+| `plugins/enigma.monitor` | Brightness, scaling and display controls. The HDMI TV slider needs [wl-gammarelay-rs](https://github.com/MaxVerevkin/wl-gammarelay-rs) |
 | `plugins/enigma.network` `.bluetooth` `.audio` `.power` `.weather` | The Wi‑Fi, Bluetooth, sound, power and weather panels with dotted numbers and headings, dot-style level indicators |
 | `hypr/enigma.lua` | Soft pop-in animations, red→white borders, 12px rounded panels (only while Enigma is active; keeps windows square under the no-gaps toggle) |
 | `fish/` | One-line prompt `▍dir  branch*  ⟢` (red on failure) and syntax colours read from the active theme |

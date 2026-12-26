@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "enigma.usage",
+  "name": "What's Using My PC",
+  "version": "1.0.0",
+  "author": "enigma",
+  "description": "Top apps by CPU and RAM, and the biggest folders on disk",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "What's Using My PC",
+    "description": "Top apps by CPU and RAM, and the biggest folders",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "left"
+  }
+}

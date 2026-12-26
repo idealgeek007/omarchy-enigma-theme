@@ -1,0 +1,4 @@
+{
+  "tooltip.on": "Lid closed: keeps running (click to allow sleep)",
+  "tooltip.off": "Lid closed: sleeps on battery (click to keep running)"
+}

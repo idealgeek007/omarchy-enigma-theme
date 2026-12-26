@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Terminates a process gracefully, escalating to SIGKILL if it is still alive
+# after a short grace period. With --tree, its descendants are terminated too.
+set -u
+
+tree=false
+[[ ${1:-} == --tree ]] && { tree=true; shift; }
+pid="${1:?usage: apps-kill [--tree] <pid>}"
+[[ $pid =~ ^[0-9]+$ ]] && (( pid > 1 )) || exit 2
+
+descendants() {
+  local child
+  for child in $(pgrep -P "$1"); do
+    echo "$child"
+    descendants "$child"
+  done
+}
+
+# Collect the tree before signalling: children are reparented once the root dies.
+targets=("$pid")
+$tree && mapfile -t -O 1 targets < <(descendants "$pid")
+
+kill -TERM "${targets[@]}" 2>/dev/null
+for _ in $(seq 30); do
+  kill -0 "${targets[@]}" 2>/dev/null || exit 0
+  sleep 0.1
+done
+kill -KILL "${targets[@]}" 2>/dev/null || true

@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Print running apps and background processes as JSON for the panel.
+
+apps:       one entry per process that owns Hyprland windows.
+background: user processes outside any window's process tree, collapsed to
+            their topmost killable ancestor, heaviest first.
+Memory is resident memory of the process plus all of its descendants.
+"""
+import json
+import os
+import subprocess
+
+HOME = os.path.expanduser("~")
+UID = os.getuid()
+MIN_BACKGROUND_KB = 20 * 1024
+MAX_BACKGROUND = 12
+
+# Session plumbing: never offered for killing, and their children count as
+# top-level background processes.
+PROTECTED_PREFIXES = (
+    "systemd", "(sd-pam)", "dbus-", "at-spi", "gnome-keyring", "gvfsd",
+    "dconf-service", "pipewire", "wireplumber", "xdg-", "Hyprland",
+    "start-hyprland", "uwsm", "omarchy-launch-", "quickshell", "Xwayland",
+    "wl-gammarelay", "polkit", "hyprpolkitagent",
+)
+INTERPRETERS = ("bash", "sh", "fish", "zsh", "node", "node-MainThread",
+                "python", "python3", "uv", "npm", "pnpm", "ruby", "perl")
+
+
+def hyprctl(*args):
+    try:
+        return json.loads(subprocess.run(["hyprctl", *args, "-j"], capture_output=True, text=True).stdout or "null")
+    except (OSError, ValueError):
+        return None
+
+
+def read_processes():
+    procs = {}
+    for entry in os.listdir("/proc"):
+        if not entry.isdigit():
+            continue
+        try:
+            with open(f"/proc/{entry}/stat") as f:
+                stat = f.read()
+            # comm may contain spaces/parens; fields after the last ")" are fixed.
+            comm = stat[stat.index("(") + 1:stat.rindex(")")]
+            fields = stat[stat.rindex(")") + 2:].split()
+            ppid = int(fields[1])
+            rss_kb = int(fields[21]) * (os.sysconf("SC_PAGE_SIZE") // 1024)
+            uid = os.stat(f"/proc/{entry}").st_uid
+            with open(f"/proc/{entry}/cmdline", "rb") as f:
+                argv = [a.decode(errors="replace") for a in f.read().split(b"\0") if a]
+        except (OSError, ValueError, IndexError):
+            continue
+        procs[int(entry)] = {"ppid": ppid, "rss": rss_kb, "uid": uid, "comm": comm, "argv": argv}
+    return procs
+
+
+def display_name(proc):
+    """Name interpreter processes after what they run: "pnpm dev", "npm exec expo"."""
+    comm = proc["comm"]
+    # Some tools (npm) rewrite their title into a single argv string.
+    words = " ".join(proc["argv"]).split()
+    if not comm.startswith(INTERPRETERS) or len(words) < 2:
+        return comm
+
+    def plain(word):
+        return not word.startswith("-") and "/" not in word and "=" not in word
+
+    rest = [w for w in words[1:] if not w.startswith("-")]
+    if not rest:
+        return comm
+    script, extra = rest[0], rest[1:2]
+    if "/" in script:
+        parts = [os.path.basename(script.rstrip("/"))]
+    else:
+        parts = [os.path.basename(words[0]), script]
+    parts += [w for w in extra if plain(w)]
+    return " ".join(parts)
+
+
+def cwd(pid):
+    try:
+        return os.readlink(f"/proc/{pid}/cwd").replace(HOME, "~", 1)
+    except OSError:
+        return ""
+
+
+def main():
+    procs = read_processes()
+    children = {}
+    for pid, proc in procs.items():
+        children.setdefault(proc["ppid"], []).append(pid)
+
+    def subtree(pid):
+        stack, seen = [pid], []
+        while stack:
+            p = stack.pop()
+            seen.append(p)
+            stack.extend(children.get(p, []))
+        return seen
+
+    memory = {}
+
+    def tree_rss(pid):
+        if pid not in memory:
+            memory[pid] = sum(procs[p]["rss"] for p in subtree(pid) if p in procs)
+        return memory[pid]
+
+    clients = [c for c in (hyprctl("clients") or []) if c.get("pid", 0) > 0 and c.get("mapped")]
+    active = (hyprctl("activewindow") or {}).get("address", "")
+
+    by_pid = {}
+    for client in clients:
+        by_pid.setdefault(client["pid"], []).append(client)
+
+    apps = []
+    for pid, windows in by_pid.items():
+        windows.sort(key=lambda w: w.get("focusHistoryID", 0))
+        first = windows[0]
+        apps.append({
+            "pid": pid,
+            "class": first.get("class") or first.get("initialClass") or "unknown",
+            "title": first.get("title", ""),
+            "windows": len(windows),
+            "addresses": [w["address"] for w in windows],
+            "workspace": first.get("workspace", {}).get("name", ""),
+            "focused": any(w["address"] == active for w in windows),
+            "memoryKb": tree_rss(pid),
+        })
+    apps.sort(key=lambda a: a["class"].lower())
+
+    window_tree = set()
+    for pid in by_pid:
+        window_tree.update(subtree(pid))
+
+    def protected(pid):
+        proc = procs.get(pid)
+        return proc is None or proc["uid"] != UID or proc["comm"].startswith(PROTECTED_PREFIXES)
+
+    background = []
+    for pid, proc in procs.items():
+        if protected(pid) or pid in window_tree or pid == os.getpid():
+            continue
+        if not protected(proc["ppid"]):
+            continue  # not the topmost killable ancestor
+        tree = subtree(pid)
+        if window_tree.intersection(tree) or os.getpid() in tree:
+            continue  # launcher wrapper of a window app, or our own caller
+        rss = tree_rss(pid)
+        if rss < MIN_BACKGROUND_KB:
+            continue
+        background.append({
+            "pid": pid,
+            "name": display_name(proc),
+            "command": " ".join(proc["argv"]).replace(HOME, "~") or proc["comm"],
+            "cwd": cwd(pid),
+            "processes": len(tree),
+            "memoryKb": rss,
+        })
+    background.sort(key=lambda b: -b["memoryKb"])
+
+    print(json.dumps({"apps": apps, "background": background[:MAX_BACKGROUND]}))
+
+
+if __name__ == "__main__":
+    main()

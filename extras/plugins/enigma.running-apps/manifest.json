@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "enigma.running-apps",
+  "name": "Running Apps",
+  "version": "1.0.0",
+  "author": "enigma",
+  "description": "List running apps with their memory use, and close or kill them",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Running Apps",
+    "description": "List running apps and close or kill them",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

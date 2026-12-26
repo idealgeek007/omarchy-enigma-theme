@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "enigma.lid-awake",
+  "name": "Lid Awake",
+  "version": "1.0.0",
+  "author": "enigma",
+  "description": "Toggle staying awake with the lid closed",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Lid Awake", "description": "Toggle staying awake with the lid closed", "category": "Tools", "allowMultiple": false, "defaultSection": "right" }
+}

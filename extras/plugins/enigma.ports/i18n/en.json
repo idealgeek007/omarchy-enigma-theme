@@ -1,0 +1,10 @@
+{
+  "title": "Listening ports",
+  "tooltip": { "one": "%1 dev port listening", "other": "%1 dev ports listening" },
+  "empty": "Nothing listening",
+  "docker": "Docker · %1",
+  "open": "Open in browser",
+  "stop": "Stop process",
+  "confirm": "Click again to stop",
+  "hint": "Right-click to refresh"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "enigma.disk-space",
+  "name": "Disk Space",
+  "version": "1.0.0",
+  "author": "enigma",
+  "description": "Free space on / in the bar, with a per-disk card on click",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Disk Space",
+    "description": "Free space on / with a warning when it runs low",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
